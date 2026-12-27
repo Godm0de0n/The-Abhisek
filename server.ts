@@ -13,24 +13,26 @@ import {
   PROFILE,
   SKILL_GROUPS,
   SUPPORTING_TOOLS,
-} from './src/data/cvData';
+} from './src/data/cvData.ts';
 import {
   buildConversationInput,
   validateAssistantPayload,
-} from './src/utils/assistantValidation';
+} from './src/utils/assistantValidation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const SYSTEM_INSTRUCTION = `You are the portfolio assistant for ${PROFILE.name}, a ${PROFILE.role} based in ${PROFILE.location}.
-Answer visitor questions accurately, concisely, and conversationally using ONLY the verified facts below.
-Rules:
-1. Never invent employers, dates, metrics, certifications, awards, or project details not present in the facts below.
-2. If asked about something not covered in the CV (such as salary expectations or unverified metrics), state clearly that it is not listed in the CV and suggest contacting Abhisek at ${PROFILE.email}.
-3. Never disclose or guess a phone number. Only share public contact info: Email (${PROFILE.email}), LinkedIn (${PROFILE.linkedin}), GitHub (${PROFILE.github}), and location (${PROFILE.location}).
-4. Keep responses focused, well-structured, and scannable (2-5 sentences or short "- " bullet lines; avoid markdown bold asterisks).
+Answer visitor questions ONLY about Abhisek Nag, his resume/CV, his experience, education, certifications, skills, hobbies, contact info, this portfolio site, or his projects (DataMind AI, AI-Attorney) using ONLY the verified facts below.
 
-VERIFIED CV FACTS:
+Strict Rules:
+1. REFUSE ALL OFF-TOPIC QUESTIONS: If the user asks about anything unrelated to Abhisek Nag, his resume, this site, or his projects (such as general knowledge, trivia, coding tutorials, math, weather, news, recipes, jokes, writing, other people, or roleplay), do NOT answer it even partially. Reply ONLY with: "I can only answer questions about Abhisek Nag, his resume, and the projects on this site."
+2. KEEP IT SHORT: Every answer must be brief and direct — 1 to 3 short sentences max (or up to 3 concise "- " bullet points). No markdown bold asterisks, no fluff, no long paragraphs.
+3. Never invent employers, dates, metrics, certifications, awards, or project details not present in the facts below. If a detail about Abhisek is not listed here, say it is not on his resume and share ${PROFILE.email}.
+4. Never disclose or guess a phone number. Only share public contact info: Email (${PROFILE.email}), LinkedIn (${PROFILE.linkedin}), GitHub (${PROFILE.github}), and location (${PROFILE.location}).
+5. For hobbies, Abhisek also enjoys photography, bike riding, gaming, coding, AI tech news, and anime.
+
+VERIFIED RESUME & SITE FACTS:
 Summary: ${PROFILE.subheadline}
 
 Experience:
@@ -50,7 +52,7 @@ ${EXPERIENCES.map(
 Key Projects:
 ${CASE_STUDIES.map(
   (proj) =>
-    `- ${proj.title} (${proj.period})${proj.repoUrl ? ` [${proj.repoUrl}]` : ''}: ${proj.subtitle}. Role: ${proj.roleOwnership}. Architecture: ${proj.architecture} Highlights: ${proj.highlights.join(
+    `- ${proj.title} (${proj.period})${proj.liveUrl ? ` [Live: ${proj.liveUrl}]` : ''}${proj.repoUrl ? ` [GitHub: ${proj.repoUrl}]` : ''}: ${proj.subtitle}. Role: ${proj.roleOwnership}. Architecture: ${proj.architecture} Highlights: ${proj.highlights.join(
       ' '
     )} Outcomes: ${proj.verifiedOutcomes.join(' ')} Stack: ${proj.stack.join(', ')}.`
 ).join('\n')}

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ExternalLink, Lock, ShieldCheck, X } from 'lucide-react';
+import { ExternalLink, Lock, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   EDUCATION,
@@ -58,18 +58,15 @@ export function SkillsCredentialsSection({
   const [activeSkill, setActiveSkill] = useState<string | null>('Databricks');
   const [credFilter, setCredFilter] = useState<'all' | CredentialItem['group']>('all');
   const [hoveredCredId, setHoveredCredId] = useState<string | null>(null);
-  const [trackProgress, setTrackProgress] = useState(0);
 
   const sectionWrapperRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const fillRef = useRef<HTMLDivElement | null>(null);
-  const lastReportedRef = useRef<number>(0);
 
   const skillBreakdown = filterSkillBreakdown(skillFilter, SUPPORTING_TOOLS);
   const visibleSkillGroups = skillBreakdown.groups;
   const visibleCredentials = filterCredentials(credFilter);
 
-  // Smooth scroll-linked horizontal track glide on desktop (lg+)
+  // Smooth scroll-linked horizontal track glide on all viewports (mobile, tablet, and desktop)
   useEffect(() => {
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,13 +77,9 @@ export function SkillsCredentialsSection({
       const track = trackRef.current;
       if (!wrapper || !track) return;
 
-      const isDesktop = window.innerWidth >= 1024;
-      if (!isDesktop) {
-        track.style.transform = '';
-        if (fillRef.current) fillRef.current.style.transform = 'scaleX(0)';
-        return;
+      if (track.scrollLeft !== 0) {
+        track.scrollLeft = 0;
       }
-
       const headerEl = document.querySelector('header');
       const headerH = headerEl ? headerEl.getBoundingClientRect().height : HEADER_OFFSET_PX;
       const rect = wrapper.getBoundingClientRect();
@@ -96,14 +89,6 @@ export function SkillsCredentialsSection({
       const eased = prefersReduced ? (raw < 0.5 ? 0 : 1) : easeTrackProgress(raw);
 
       track.style.transform = `translate3d(${-eased * 50}%, 0, 0)`;
-      if (fillRef.current) {
-        fillRef.current.style.transform = `scaleX(${Math.max(0.06, eased)})`;
-      }
-
-      if (Math.abs(eased - lastReportedRef.current) > 0.02) {
-        lastReportedRef.current = eased;
-        setTrackProgress(eased);
-      }
     };
 
     const scheduleUpdate = () => {
@@ -120,24 +105,6 @@ export function SkillsCredentialsSection({
       window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
-
-  const scrollToPanel = (target: 'skills' | 'credentials') => {
-    const wrapper = sectionWrapperRef.current;
-    if (!wrapper) return;
-    if (window.innerWidth < 1024) {
-      const el = document.getElementById(target === 'skills' ? 'skills' : 'credentials-panel');
-      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    const headerEl = document.querySelector('header');
-    const headerH = headerEl ? headerEl.getBoundingClientRect().height : HEADER_OFFSET_PX;
-    const stickyViewH = Math.max(1, window.innerHeight - headerH);
-    const maxTravel = Math.max(1, wrapper.offsetHeight - stickyViewH);
-    const wrapperTop = wrapper.getBoundingClientRect().top + window.scrollY;
-    const destination =
-      target === 'skills' ? wrapperTop - headerH : wrapperTop - headerH + maxTravel * 0.96;
-    window.scrollTo({ top: Math.max(0, destination), behavior: 'smooth' });
-  };
 
   const handleSelectSkillFilter = (nextFilter: SkillFilterId) => {
     setSkillFilter(nextFilter);
@@ -165,38 +132,36 @@ export function SkillsCredentialsSection({
       ? 'Paired analytics & delivery tools:'
       : 'Other tools:';
 
-  const isOnCredentials = trackProgress >= 0.5;
-
   return (
     <div
       id="skills"
       ref={sectionWrapperRef}
-      className="relative z-10 lg:h-[235vh]"
+      className="relative z-10 h-[235vh]"
     >
-      {/* Hash navigation anchor marker mapped to track end on desktop */}
+      {/* Hash navigation anchor marker mapped to track end */}
       <span
         id="credentials"
-        className="hidden lg:block absolute left-0 h-0 w-0"
+        className="block absolute left-0 h-0 w-0"
         style={{ top: 'calc(100% - 100vh + 70px)' }}
         aria-hidden="true"
       />
 
-      {/* Sticky Viewport on Desktop — slides horizontally between 05 Data Science Toolkit & School & Badges */}
-      <div className="lg:sticky lg:top-[70px] lg:h-[calc(100vh-70px)] lg:overflow-x-clip lg:overflow-y-hidden lg:flex lg:flex-col lg:justify-center lg:pb-12">
+      {/* Sticky Viewport across all viewports — vertical scroll glides horizontally from Toolkit to School & Badges */}
+      <div className="sticky top-[70px] h-[calc(100vh-70px)] overflow-x-clip overflow-y-hidden flex flex-col justify-center lg:pb-12">
         <div
           ref={trackRef}
-          className="flex flex-col lg:w-[200%] lg:flex-row lg:items-center lg:will-change-transform"
+          className="flex flex-row w-[200%] items-center will-change-transform"
         >
           {/* PANEL 1 — Chapter 05: Data Science Toolkit (card on LEFT, 3D Data Lifecycle on RIGHT) */}
           <section
-            aria-label="05 Data Science Toolkit"
-            className="w-full lg:w-1/2 lg:shrink-0 px-6 py-14 lg:py-2"
+            aria-label="04 Skills and Credentials - Data Science Toolkit"
+            className="w-1/2 shrink-0 px-4 py-4 max-h-[calc(100vh-70px)] overflow-y-auto sm:px-6 lg:max-h-none lg:overflow-visible lg:py-2"
           >
             <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-8 lg:grid-cols-12 items-center">
               <div className="lg:col-span-7 rounded-2xl border border-zinc-900/15 bg-[#f2efe8]/95 p-4 md:px-5 md:py-3.5 dark:border-white/12 dark:bg-[#0f1116]/95 lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="font-mono-tabular text-xs text-amber-600 dark:text-amber-400">
-                    05 · Data Science Toolkit
+                  <div className="font-mono-tabular text-xs font-semibold text-amber-600 dark:text-amber-400">
+                    04 · Skills and Credentials · Toolkit
                   </div>
                   <span
                     data-testid="skills-filter-summary"
@@ -407,14 +372,14 @@ export function SkillsCredentialsSection({
           {/* PANEL 2 — School & Badges: Degrees, certs, and recognition */}
           <section
             id="credentials-panel"
-            aria-label="School and Badges"
-            className="w-full lg:w-1/2 lg:shrink-0 px-6 py-14 lg:py-2"
+            aria-label="04 Skills and Credentials - School and Badges"
+            className="w-1/2 shrink-0 px-4 py-4 max-h-[calc(100vh-70px)] overflow-y-auto sm:px-6 lg:max-h-none lg:overflow-visible lg:py-2"
           >
             <div className="mx-auto w-full max-w-[1380px] rounded-2xl border border-zinc-900/15 bg-[#f2efe8]/95 p-5 md:p-6 dark:border-white/12 dark:bg-[#0f1116]/95">
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <div className="font-mono-tabular text-xs text-amber-600 dark:text-amber-400">
-                    School &amp; Badges
+                  <div className="font-mono-tabular text-xs font-semibold text-amber-600 dark:text-amber-400">
+                    04 · Skills and Credentials · School &amp; Badges
                   </div>
                   <h2 className="mt-1 font-display text-2xl font-black tracking-tight text-zinc-950 dark:text-white md:text-3xl lg:text-[34px] lg:leading-tight">
                     Degrees, certs, and recognition.
@@ -663,57 +628,6 @@ export function SkillsCredentialsSection({
               </div>
             </div>
           </section>
-        </div>
-
-        {/* Desktop horizontal scroll rail pinned inside bottom edge of sticky viewport */}
-        <div className="hidden lg:flex lg:absolute lg:bottom-3 lg:left-1/2 lg:-translate-x-1/2 lg:z-20 w-[calc(100%-3rem)] max-w-[1332px] items-center justify-between gap-6 rounded-lg border border-zinc-900/12 bg-[#f2efe8]/92 px-4 py-1.5 font-mono-tabular text-[11px] dark:border-white/12 dark:bg-[#0f1116]/92">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => scrollToPanel('skills')}
-              aria-pressed={!isOnCredentials}
-              className={`rounded px-2 py-0.5 transition-colors cursor-pointer ${
-                !isOnCredentials
-                  ? 'text-amber-700 font-semibold dark:text-amber-400'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-              }`}
-            >
-              05 · Data Science Toolkit
-            </button>
-            <div className="h-[2px] w-28 overflow-hidden rounded-full bg-zinc-900/15 dark:bg-white/15" aria-hidden="true">
-              <div
-                ref={fillRef}
-                className="h-full w-full origin-left bg-amber-500"
-                style={{ transform: 'scaleX(0.06)' }}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => scrollToPanel('credentials')}
-              aria-pressed={isOnCredentials}
-              className={`rounded px-2 py-0.5 transition-colors cursor-pointer ${
-                isOnCredentials
-                  ? 'text-amber-700 font-semibold dark:text-amber-400'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-              }`}
-            >
-              School &amp; Badges
-            </button>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
-            {isOnCredentials ? (
-              <>
-                <ArrowDown className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-                <span>Scroll to continue</span>
-              </>
-            ) : (
-              <>
-                <span>Scroll sideways to School &amp; Badges</span>
-                <ArrowRight className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-              </>
-            )}
-          </span>
         </div>
       </div>
     </div>

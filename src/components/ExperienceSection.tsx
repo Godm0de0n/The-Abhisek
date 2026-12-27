@@ -42,7 +42,7 @@ export function ExperienceSection({
         {/* Right Stage: Human career story */}
         <div className="lg:col-span-7 rounded-2xl border border-zinc-900/15 bg-[#f2efe8]/92 p-5 md:p-7 dark:border-white/12 dark:bg-[#0f1116]/90">
           <div className="font-mono-tabular text-xs text-amber-600 dark:text-amber-400">
-            04 · Experience
+            03 · Career / Experiences
           </div>
           <h2 className="mt-3 font-display text-3xl font-black tracking-tight text-zinc-950 dark:text-white md:text-5xl">
             Where I&apos;ve worked.

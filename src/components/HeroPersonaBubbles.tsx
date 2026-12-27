@@ -51,7 +51,7 @@ export const HERO_PERSONA_BUBBLES: PersonaBubble[] = [
   {
     id: 'genai',
     eyebrow: 'Core Work',
-    label: 'Grounded RAG',
+    label: 'Data Projects',
     detail: 'SQL & AI Agents',
     href: '#datamind',
     accent: 'emerald',

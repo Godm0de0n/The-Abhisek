@@ -1991,84 +1991,354 @@ function buildLegalOcrModel(mats: MaterialLib): HardwareRig {
 }
 
 /**
- * 4. EXPERIENCE — Ascending 3-Step Career Staircase (Intern -> Associate -> Data Scientist) + Gold V4Star Emblem
+ * 4. EXPERIENCE — Orbital Career Ascent Monument
+ *    (3 beveled monolith towers: Intern AI -> Associate DS -> Data Scientist Peak
+ *     with kinetic crown sculptures, dual braided ascent rails, gyroscopic rings & Gold V4Star Beacon)
  */
 function buildCareerStepsModel(mats: MaterialLib): HardwareRig {
   const root = new THREE.Group();
   const explodable: ExplodablePart[] = [];
   const spinners: SpinnerPart[] = [];
 
-  // Shared dark architectural base plate
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.16, 1.38), mats.slateMatte);
-  plinth.position.set(0, -1.16, 0);
-  root.add(plinth);
-  registerExplode(explodable, plinth, 0, -0.22, 0);
+  // 1. Multi-tier chamfered architectural pedestal
+  const outerPlinthGeo = new THREE.ExtrudeGeometry(makeRoundedRectShape(3.68, 1.56, 0.24), {
+    depth: 0.14,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.03,
+    bevelSegments: 2,
+  });
+  outerPlinthGeo.center();
+  const outerPlinth = new THREE.Mesh(outerPlinthGeo, mats.anodizedDark);
+  outerPlinth.rotation.x = Math.PI / 2;
+  outerPlinth.position.set(0, -1.24, 0);
+  root.add(outerPlinth);
+  registerExplode(explodable, outerPlinth, 0, -0.34, 0);
 
+  const deckPlinthGeo = new THREE.ExtrudeGeometry(makeRoundedRectShape(3.38, 1.28, 0.18), {
+    depth: 0.08,
+    bevelEnabled: true,
+    bevelThickness: 0.02,
+    bevelSize: 0.02,
+    bevelSegments: 2,
+  });
+  deckPlinthGeo.center();
+  const deckPlinth = new THREE.Mesh(deckPlinthGeo, mats.slateMatte);
+  deckPlinth.rotation.x = Math.PI / 2;
+  deckPlinth.position.set(0, -1.12, 0);
+  root.add(deckPlinth);
+  registerExplode(explodable, deckPlinth, 0, -0.18, 0);
+
+  // Subtle recessed luminous floor trim strip across front & back of plinth
+  const trimStripFront = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.025, 0.03), mats.amberGlow);
+  trimStripFront.position.set(0, -1.17, 0.72);
+  root.add(trimStripFront);
+  registerExplode(explodable, trimStripFront, 0, -0.24, 0.28);
+
+  const trimStripBack = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.025, 0.03), mats.cyanGlow);
+  trimStripBack.position.set(0, -1.17, -0.72);
+  root.add(trimStripBack);
+  registerExplode(explodable, trimStripBack, 0, -0.24, -0.28);
+
+  // 4 corner machined copper hex anchor bolts on plinth deck
+  const boltGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.06, 6);
+  const boltCoords: Array<[number, number]> = [
+    [-1.62, 0.56],
+    [1.62, 0.56],
+    [-1.62, -0.56],
+    [1.62, -0.56],
+  ];
+  boltCoords.forEach(([bx, bz]) => {
+    const bolt = new THREE.Mesh(boltGeo, mats.copper);
+    bolt.position.set(bx, -1.12, bz);
+    root.add(bolt);
+    registerExplode(explodable, bolt, bx * 0.16, -0.26, bz * 0.35);
+  });
+
+  // Rotating engraved orbital compass ring encircling the base deck
+  const compassRing = new THREE.Group();
+  compassRing.position.set(0, -1.26, 0);
+  const compassBand = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.014, 10, 84), mats.titanium);
+  compassBand.rotation.x = Math.PI / 2;
+  compassRing.add(compassBand);
+  for (let i = 0; i < 8; i += 1) {
+    const ang = (i / 8) * Math.PI * 2;
+    const tick = new THREE.Mesh(
+      new THREE.BoxGeometry(i % 2 === 0 ? 0.14 : 0.07, 0.018, 0.026),
+      i % 2 === 0 ? mats.gold : mats.cyanGlow
+    );
+    tick.position.set(Math.cos(ang) * 2.05, 0, Math.sin(ang) * 2.05);
+    tick.rotation.y = -ang;
+    compassRing.add(tick);
+  }
+  root.add(compassRing);
+  spinners.push({ object: compassRing, axis: 'y', speed: 0.14 });
+  registerExplode(explodable, compassRing, 0, -0.42, 0);
+
+  // 2. Three Sculpted Monolith Towers (Intern -> Associate DS -> Data Scientist Peak)
   const stepSpecs: Array<{
     x: number;
     h: number;
     w: number;
     mat: THREE.Material;
-    trim: THREE.Material;
+    glow: THREE.Material;
+    bodyMat: THREE.Material;
   }> = [
-    { x: -1.04, h: 0.92, w: 0.96, mat: mats.stepInternMat, trim: mats.cyanGlow },
-    { x: 0.0, h: 1.56, w: 0.96, mat: mats.stepAssociateMat, trim: mats.amberGlow },
-    { x: 1.04, h: 2.24, w: 0.96, mat: mats.stepScientistMat, trim: mats.gold },
+    { x: -1.12, h: 0.88, w: 0.92, mat: mats.stepInternMat, glow: mats.cyanGlow, bodyMat: mats.slateMatte },
+    { x: 0.0, h: 1.48, w: 0.92, mat: mats.stepAssociateMat, glow: mats.amberGlow, bodyMat: mats.slateMatte },
+    { x: 1.12, h: 2.12, w: 0.98, mat: mats.stepScientistMat, glow: mats.gold, bodyMat: mats.anodizedDark },
   ];
 
   stepSpecs.forEach((spec, idx) => {
     const colGroup = new THREE.Group();
-    const bottomY = -1.08;
+    const bottomY = -1.07;
     colGroup.position.set(spec.x, bottomY + spec.h / 2, 0);
 
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.w, spec.h, 0.88),
-      idx === 2 ? mats.anodizedDark : mats.slateMatte
+    // Chamfered vertical monolith core
+    const towerShape = makeRoundedRectShape(spec.w, 0.78, 0.11);
+    const towerGeo = new THREE.ExtrudeGeometry(towerShape, {
+      depth: spec.h,
+      bevelEnabled: true,
+      bevelThickness: 0.025,
+      bevelSize: 0.025,
+      bevelSegments: 2,
+    });
+    towerGeo.center();
+    const core = new THREE.Mesh(towerGeo, spec.bodyMat);
+    core.rotation.x = Math.PI / 2;
+    colGroup.add(core);
+
+    // Side structural brushed-titanium armor rails
+    [-1, 1].forEach((side) => {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, spec.h - 0.1, 0.12),
+        mats.titanium
+      );
+      rail.position.set(side * (spec.w * 0.5 + 0.02), 0, 0.16);
+      colGroup.add(rail);
+
+      const railBack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, spec.h - 0.1, 0.12),
+        mats.titanium
+      );
+      railBack.position.set(side * (spec.w * 0.5 + 0.02), 0, -0.16);
+      colGroup.add(railBack);
+
+      // Vertical recessed glowing energy strip between rails
+      const conduit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.022, spec.h - 0.22, 0.036),
+        spec.glow
+      );
+      conduit.position.set(side * (spec.w * 0.5 + 0.01), 0, 0);
+      colGroup.add(conduit);
+    });
+
+    // Horizontal architectural rib bands on tall towers
+    const ribCount = idx + 1;
+    for (let r = 0; r < ribCount; r += 1) {
+      const ry = -spec.h * 0.32 + (r / Math.max(1, ribCount)) * (spec.h * 0.42);
+      const rib = new THREE.Mesh(
+        new THREE.BoxGeometry(spec.w + 0.09, 0.038, 0.84),
+        idx === 2 ? mats.copper : mats.titanium
+      );
+      rib.position.y = ry;
+      colGroup.add(rib);
+    }
+
+    // Cantilevered stepped crown platform cap
+    const capBase = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.w + 0.12, 0.06, 0.9),
+      mats.titanium
     );
-    colGroup.add(body);
+    capBase.position.y = spec.h * 0.5 + 0.025;
+    colGroup.add(capBase);
 
-    // Front readable role plate mounted directly on step face
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(spec.w - 0.06, 0.42), spec.mat);
-    plate.position.set(0, spec.h / 2 - 0.34, 0.448);
-    colGroup.add(plate);
+    const capGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.w + 0.04, 0.028, 0.82),
+      spec.glow
+    );
+    capGlow.position.y = spec.h * 0.5 + 0.068;
+    colGroup.add(capGlow);
 
-    // Top luminous cap edge collar
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(spec.w + 0.04, 0.06, 0.92), spec.trim);
-    cap.position.y = spec.h / 2 + 0.02;
-    colGroup.add(cap);
+    // Tilted backlit executive bezel role plate mounted on front face
+    const plateAssembly = new THREE.Group();
+    plateAssembly.position.set(0, spec.h * 0.5 - 0.32, 0.475);
+    plateAssembly.rotation.x = -0.11;
 
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.w - 0.02, 0.44, 0.042),
+      mats.anodizedDark
+    );
+    plateAssembly.add(bezel);
+
+    const bezelTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.w - 0.04, 0.42, 0.014),
+      spec.glow
+    );
+    bezelTrim.position.z = 0.018;
+    plateAssembly.add(bezelTrim);
+
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(spec.w - 0.08, 0.37),
+      spec.mat
+    );
+    plate.position.z = 0.028;
+    plateAssembly.add(plate);
+
+    colGroup.add(plateAssembly);
     root.add(colGroup);
-    registerExplode(explodable, colGroup, (idx - 1) * 0.32, idx * 0.18, 0);
+    registerExplode(explodable, colGroup, (idx - 1) * 0.38, idx * 0.16, (idx === 1 ? 0.18 : 0));
   });
 
-  // Curved upward amber promotion arc linking Step 1 -> Step 2 -> Step 3
-  const arcCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.04, 0.0, 0.56),
-    new THREE.Vector3(-0.5, 0.65, 0.72),
-    new THREE.Vector3(0.0, 0.68, 0.58),
-    new THREE.Vector3(0.55, 1.32, 0.74),
-    new THREE.Vector3(1.04, 1.36, 0.56),
-  ]);
-  const arcTube = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 40, 0.028, 10, false), mats.amberGlow);
-  root.add(arcTube);
+  // 3. Unique Kinetic Crown Sculptures on Top of Each Milestone
+  // 3a. Tower 1 Crown — SkyQuest AI Intern: Neural Octahedron in Titanium Gimbal
+  const internCrown = new THREE.Group();
+  internCrown.position.set(-1.12, 0.24, 0);
+  const internRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.016, 10, 40), mats.titanium);
+  internRing.rotation.x = Math.PI * 0.38;
+  internCrown.add(internRing);
+  const internCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mats.cyanGlow);
+  internCrown.add(internCore);
+  const internHalo = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.008, 8, 32), mats.sapphireGlass);
+  internHalo.rotation.y = Math.PI * 0.5;
+  internCrown.add(internHalo);
+  root.add(internCrown);
+  spinners.push({ object: internCore, axis: 'y', speed: 1.4 });
+  spinners.push({ object: internRing, axis: 'z', speed: -0.65 });
+  registerExplode(explodable, internCrown, -0.46, 0.52, 0.22);
 
-  const milestoneBead = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), mats.gold);
-  root.add(milestoneBead);
+  // 3b. Tower 2 Crown — v4c.ai Associate DS: Twin Interlocking Machined Gears
+  const assocCrown = new THREE.Group();
+  assocCrown.position.set(0.0, 0.84, 0);
+  const gearA = makeMiniGear(0.22, 0.075, 10, mats.copper, mats.amberGlow);
+  gearA.position.set(-0.14, 0.02, 0);
+  assocCrown.add(gearA);
+  const gearB = makeMiniGear(0.15, 0.075, 8, mats.titanium, mats.gold);
+  gearB.position.set(0.2, -0.04, 0);
+  gearB.rotation.z = Math.PI / 8;
+  assocCrown.add(gearB);
+  const assocStem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.048, 0.28, 12), mats.anodizedDark);
+  assocStem.position.set(0, -0.22, 0);
+  assocCrown.add(assocStem);
+  root.add(assocCrown);
+  spinners.push({ object: gearA, axis: 'z', speed: 0.9 });
+  spinners.push({ object: gearB, axis: 'z', speed: -1.125 });
+  registerExplode(explodable, assocCrown, 0.0, 0.68, 0.28);
 
-  // Crowned metallic beveled 4-point Gold V4Star Emblem hovering above Data Scientist peak
-  const starGeo = new THREE.ExtrudeGeometry(makeStarShape(0.46, 0.16, 4), {
-    depth: 0.12,
+  // 3c. Tower 3 Peak — v4c.ai Data Scientist: V4Star Beacon + Gyroscopic Orbital Rings + Sapphire Dome
+  const peakGroup = new THREE.Group();
+  peakGroup.position.set(1.12, 1.66, 0);
+
+  // Subtle recessed sapphire pedestal ring under the floating beacon
+  const peakBaseRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.46, 0.022, 10, 48),
+    mats.gold
+  );
+  peakBaseRing.rotation.x = Math.PI / 2;
+  peakBaseRing.position.y = -0.44;
+  peakGroup.add(peakBaseRing);
+
+  // Translucent sapphire containment dome framing the star
+  const peakDome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.58, 28, 18),
+    mats.sapphireGlass
+  );
+  peakDome.renderOrder = 3;
+  peakGroup.add(peakDome);
+
+  // Dual counter-rotating gyroscopic orbital rings
+  const gyroOuter = new THREE.Group();
+  const outerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.018, 10, 64), mats.gold);
+  gyroOuter.add(outerRingMesh);
+  gyroOuter.rotation.x = Math.PI * 0.36;
+  gyroOuter.rotation.y = 0.25;
+  peakGroup.add(gyroOuter);
+
+  const gyroInner = new THREE.Group();
+  const innerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.014, 10, 56), mats.titanium);
+  gyroInner.add(innerRingMesh);
+  gyroInner.rotation.x = -Math.PI * 0.3;
+  gyroInner.rotation.z = 0.45;
+  peakGroup.add(gyroInner);
+
+  // 3 orbiting telemetry diamond nodes around the outer gyro ring
+  const satGeo = new THREE.OctahedronGeometry(0.048, 0);
+  for (let s = 0; s < 3; s += 1) {
+    const a = (s / 3) * Math.PI * 2;
+    const sat = new THREE.Mesh(satGeo, s === 0 ? mats.amberGlow : s === 1 ? mats.cyanGlow : mats.emeraldGlow);
+    sat.position.set(Math.cos(a) * 0.68, Math.sin(a) * 0.68, 0);
+    gyroOuter.add(sat);
+  }
+
+  // Crowned metallic beveled 4-point Gold V4Star Emblem at the center
+  const starGeo = new THREE.ExtrudeGeometry(makeStarShape(0.4, 0.145, 4), {
+    depth: 0.11,
     bevelEnabled: true,
-    bevelThickness: 0.045,
-    bevelSize: 0.035,
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
     bevelSegments: 2,
   });
   starGeo.center();
   const v4Star = new THREE.Mesh(starGeo, mats.gold);
-  v4Star.position.set(1.04, 1.72, 0);
-  root.add(v4Star);
-  registerExplode(explodable, v4Star, 0.35, 0.85, 0.35);
-  spinners.push({ object: v4Star, axis: 'y', speed: 0.95 });
+  peakGroup.add(v4Star);
+
+  root.add(peakGroup);
+  spinners.push({ object: v4Star, axis: 'y', speed: 1.05 });
+  spinners.push({ object: gyroOuter, axis: 'z', speed: 0.62 });
+  spinners.push({ object: gyroInner, axis: 'y', speed: -0.78 });
+  registerExplode(explodable, peakGroup, 0.42, 0.88, 0.32);
+
+  // 4. Dual Braided Promotion Ascent Energy Rails + Traveling Pulse Orbs
+  const arcPrimary = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.12, -0.22, 0.56),
+    new THREE.Vector3(-0.56, 0.44, 0.78),
+    new THREE.Vector3(0.0, 0.42, 0.56),
+    new THREE.Vector3(0.56, 1.12, 0.82),
+    new THREE.Vector3(1.12, 1.24, 0.56),
+  ]);
+  const arcPrimaryTube = new THREE.Mesh(
+    new THREE.TubeGeometry(arcPrimary, 52, 0.024, 10, false),
+    mats.amberGlow
+  );
+  root.add(arcPrimaryTube);
+  registerExplode(explodable, arcPrimaryTube, 0, 0.12, 0.46);
+
+  const arcSecondary = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.12, -0.26, -0.44),
+    new THREE.Vector3(-0.56, 0.36, -0.64),
+    new THREE.Vector3(0.0, 0.34, -0.44),
+    new THREE.Vector3(0.56, 1.0, -0.64),
+    new THREE.Vector3(1.12, 1.18, -0.44),
+  ]);
+  const arcSecondaryTube = new THREE.Mesh(
+    new THREE.TubeGeometry(arcSecondary, 48, 0.018, 8, false),
+    mats.cyanGlow
+  );
+  root.add(arcSecondaryTube);
+  registerExplode(explodable, arcSecondaryTube, 0, 0.12, -0.46);
+
+  // Copper anchor rings where the ascent rails link into each tower
+  const anchorPts: Array<[number, number, number]> = [
+    [-1.12, -0.22, 0.56],
+    [0.0, 0.42, 0.56],
+    [1.12, 1.24, 0.56],
+  ];
+  const anchorGeo = new THREE.TorusGeometry(0.06, 0.016, 8, 20);
+  anchorPts.forEach(([ax, ay, az]) => {
+    const ring = new THREE.Mesh(anchorGeo, mats.copper);
+    ring.position.set(ax, ay, az);
+    root.add(ring);
+    registerExplode(explodable, ring, 0, 0.12, 0.46);
+  });
+
+  // Staggered luminous traveling pulse orbs along both ascent rails
+  const pulseGeo = new THREE.SphereGeometry(0.062, 14, 14);
+  const pulseOrbs = [
+    new THREE.Mesh(pulseGeo, mats.gold),
+    new THREE.Mesh(pulseGeo, mats.amberGlow),
+    new THREE.Mesh(pulseGeo, mats.cyanGlow),
+  ];
+  pulseOrbs.forEach((orb) => root.add(orb));
 
   return {
     id: 'experience',
@@ -2076,9 +2346,22 @@ function buildCareerStepsModel(mats: MaterialLib): HardwareRig {
     explodable,
     spinners,
     animate: (elapsed) => {
-      const t = (elapsed * 0.42) % 1;
-      arcCurve.getPointAt(t, milestoneBead.position);
-      v4Star.position.y = 1.72 + Math.sin(elapsed * 2.0) * 0.07;
+      // Smooth traveling beads along primary amber & secondary cyan rails (zero GC)
+      for (let i = 0; i < 2; i += 1) {
+        const t = (elapsed * 0.34 + i * 0.5) % 1;
+        arcPrimary.getPointAt(t, _dmPos);
+        pulseOrbs[i].position.copy(_dmPos);
+        pulseOrbs[i].scale.setScalar(0.82 + Math.sin(t * Math.PI) * 0.45);
+      }
+      const tb = (elapsed * 0.28 + 0.25) % 1;
+      arcSecondary.getPointAt(tb, _dmPos);
+      pulseOrbs[2].position.copy(_dmPos);
+      pulseOrbs[2].scale.setScalar(0.76 + Math.sin(tb * Math.PI) * 0.42);
+
+      // Gentle levitation for kinetic crowns
+      internCrown.position.y = 0.24 + Math.sin(elapsed * 2.2) * 0.045;
+      assocCrown.position.y = 0.84 + Math.sin(elapsed * 1.9 + 1.0) * 0.032;
+      peakGroup.position.y = 1.66 + Math.sin(elapsed * 2.0 + 2.0) * 0.06;
     },
   };
 }

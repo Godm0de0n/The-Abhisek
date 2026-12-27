@@ -35,6 +35,7 @@ export interface ProjectCaseStudy {
   highlights: string[];
   verifiedOutcomes: string[];
   repoUrl?: string;
+  liveUrl?: string;
 }
 
 export interface SkillGroup {
@@ -86,6 +87,7 @@ export const PROFILE = {
   linkedinDisplay: 'linkedin.com/in/abh1s3k',
   github: 'https://github.com/Godm0de0n',
   githubDisplay: 'github.com/Godm0de0n',
+  resumeUrl: 'https://github.com/Godm0de0n/Resume/blob/main/Abhisek_Nag.pdf',
 };
 
 export const PROOF_METRICS: ProofMetric[] = [
@@ -105,9 +107,9 @@ export const PROOF_METRICS: ProofMetric[] = [
     context: 'VIT Bhopal · plus IIT Ropar AI Minor',
   },
   {
-    value: '60%',
-    label: 'Doc accuracy gain',
-    context: 'AI-Attorney · ~7 hrs manual work saved',
+    value: 'Hobbies',
+    label: 'Photographer · Rider · Gamer',
+    context: 'Coder, AI tinkerer & anime fan',
   },
 ];
 
@@ -118,22 +120,22 @@ export const EXPERIENCES: ExperienceItem[] = [
     role: 'Data Scientist',
     period: 'Sep 2025 – Present',
     location: 'Pune / Remote',
-    award: 'V4Star Award',
+    award: 'V4Star · Individual & Team Awards',
     summary:
-      'Got promoted from Associate Data Scientist to Data Scientist and earned the V4Star Award for delivering enterprise data science engagements on Databricks and Dataiku DSS.',
+      'Promoted from Associate Data Scientist to Data Scientist in 12 months. Delivered a full-lifecycle ML project for the Media domain on Dataiku DSS (94% accuracy on unseen data post-deployment) and built a RAG-based AI bot on Databricks for the Supply Chain domain (reducing work time by 90%).',
     progression: [
       {
         title: 'Data Scientist',
         period: 'Sep 2026 – Present',
-        highlight: 'Promoted role · Enterprise ML & GenAI builds',
+        highlight: 'Promoted role · Enterprise ML & GenAI builds on Databricks & Dataiku DSS',
       },
       {
         title: 'Associate Data Scientist',
-        period: 'Sep 2025 – Nov 2026',
-        highlight: 'V4Star Award · Databricks & Dataiku DSS',
+        period: 'Sep 2025 – Sep 2026',
+        highlight: 'V4Star, Individual & Team Awards · Media (94% acc.) & Supply Chain RAG (-90% time)',
       },
     ],
-    platforms: ['Databricks', 'Dataiku DSS', 'Apache Spark ML', 'Python', 'SQL'],
+    platforms: ['Databricks', 'Dataiku DSS', 'Apache Spark ML', 'RAG', 'Python', 'SQL'],
   },
   {
     id: 'skyquest',
@@ -142,8 +144,8 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: 'Jun 2025 – Sep 2025',
     location: 'Remote',
     summary:
-      'Built AI and LLM workflows to automate the slow, repetitive parts of research and data processing.',
-    platforms: ['Large Language Models (LLMs)', 'Python', 'Data Processing'],
+      'Built an automated PPT generator using RAG to synthesize insights from both internal and external data sources, automating repetitive research and deck preparation.',
+    platforms: ['Python', 'FastAPI', 'LangChain', 'OpenAI API', 'Gemini API', 'RAG'],
   },
 ];
 
@@ -171,6 +173,8 @@ export const CASE_STUDIES: ProjectCaseStudy[] = [
       'Zero disk or localStorage storage — closing the tab or clicking Clear Session destroys your in-memory SQLite WASM workspace immediately.',
       'Only compact schema summaries and query results go to Gemini, keeping bulk raw files private.',
     ],
+    liveUrl: 'https://datamind-ai-5728.ai.studio/',
+    repoUrl: 'https://github.com/Godm0de0n/DataMind-AI',
   },
   {
     id: 'ai-attorney',
@@ -530,10 +534,10 @@ export const CREDENTIALS: CredentialItem[] = [
     id: 'v4star',
     issuer: 'v4c.ai',
     group: 'honors',
-    title: 'V4Star Award',
-    yearOrDetail: 'Industry honor',
-    notes: 'Awarded for high-impact delivery on enterprise data science engagements.',
-    credentialId: 'Performance Honor · v4c.ai',
+    title: 'V4Star Award & V4C Awards',
+    yearOrDetail: 'Industry honors',
+    notes: 'Earned the V4Star Award alongside both the V4C Individual Award and V4C Team Award for enterprise ML & GenAI delivery.',
+    credentialId: 'Individual & Team Honors · v4c.ai',
     credentialPlatform: 'Enterprise Recognition',
   },
   {
@@ -577,31 +581,58 @@ export const EDUCATION: EducationItem[] = [
 
 export const HOBBIES: HobbyItem[] = [
   {
-    id: 'ai-tech-news',
+    id: 'photography',
     index: '01',
-    title: 'Exploring New AI Tech News',
-    subtitle: "Keeping tabs on what's new across AI and ML",
+    title: 'Photography',
+    subtitle: 'Chasing good light, candid frames, and quiet street stories',
     description:
-      'I enjoy following the latest AI releases, papers, and developer tools as they drop — figuring out which ideas are just hype and which ones are actually useful in real life.',
-    tags: ['AI Releases', 'Tech News', 'New Tools'],
+      "Photography is how I slow down and actually notice the world around me. Whether it's golden hour hitting an empty highway, a rainy evening street reflection, or a spontaneous moment with friends, I love looking for frames most people walk right past. There's something deeply satisfying about dialing in exposure and composition by hand until the shot matches what the moment felt like. Every photo ends up becoming a timestamped memory I genuinely enjoy revisiting.",
+    tags: ['Camera', 'Street & Travel', 'Golden Hour'],
   },
   {
-    id: 'bike-rides',
+    id: 'riding',
     index: '02',
-    title: 'Riding Bikes Across India',
-    subtitle: 'Open highways and new roads whenever I get the chance',
+    title: 'Riding',
+    subtitle: 'Open highways, winding climbs, and discovering roads across India',
     description:
-      'Nothing clears the head like a long ride. I love getting away from screens, hitting the road on two wheels, and exploring different parts of India.',
-    tags: ['Motorcycles', 'Road Trips', 'India'],
+      "Nothing resets my head faster than getting on two wheels and leaving city traffic behind. I love the rhythm of long highway rides across India — early-morning chill, shifting through twisty mountain roads, and stopping at random roadside chai stalls with no strict schedule. Riding demands total focus in the best way possible, pulling me completely away from laptops and notifications. Every trip leaves me with new routes, fresh stories, and a clearer mind.",
+    tags: ['Motorcycles', 'Long Rides', 'Open Roads'],
   },
   {
-    id: 'games-anime',
+    id: 'gaming',
     index: '03',
-    title: 'Video Games & Anime',
-    subtitle: 'My go-to way to unwind after a long day',
+    title: 'Gaming',
+    subtitle: 'Late-night mouse & keyboard sessions, sharp worlds, and co-op chaos',
     description:
-      'When it is time to switch off from data and models, I spend my downtime playing video games and catching up on anime — big fan of great worlds and sharp storytelling.',
-    tags: ['Video Games', 'Anime', 'Downtime'],
+      "When I want to properly unwind after a heavy day of models and debugging, I jump straight into a game with my mouse and keyboard. I appreciate games that either reward crisp mechanics and fast thinking or drop you into a richly built world where every detail matters. Sometimes it's grinding competitive matches to sharpen focus; other times it's sinking hours into a story-driven campaign with great pacing. It's my favorite mix of fun, challenge, and switching off.",
+    tags: ['Mouse & Keyboard', 'Story Worlds', 'Competitive'],
+  },
+  {
+    id: 'coding',
+    index: '04',
+    title: 'Coding',
+    subtitle: 'Building practical side tools, experiments, and late-night ideas',
+    description:
+      "Even outside work, I genuinely enjoy opening a blank editor just to build things that make life a little smarter or more interesting. Coding lets me turn random 'what if' thoughts into working apps, tiny scripts, or interactive experiments in a single weekend. I like jumping between Python, SQL, TypeScript, and clean interfaces — constantly picking up new patterns by actually shipping instead of just reading docs. Solving a stubborn bug at midnight still feels like a small win every single time.",
+    tags: ['Laptop & Code', 'Side Projects', 'Shipping'],
+  },
+  {
+    id: 'ai',
+    index: '05',
+    title: 'AI',
+    subtitle: 'Reading new releases, papers, and tools to separate signal from hype',
+    description:
+      "AI moves fast enough that keeping up feels like reading a brand-new newspaper every morning, and I honestly love that pace. I spend time skimming fresh papers, testing newly launched models, and comparing agent frameworks to see what actually holds up in real workflows versus what's just flashy demos. Tracking the ecosystem helps me think more clearly about reliability, evaluation, and practical use cases. Curiosity drives me to stay sharp on where the field is heading next.",
+    tags: ['AI News', 'Papers & Models', 'Real-World GenAI'],
+  },
+  {
+    id: 'anime',
+    index: '06',
+    title: 'Anime',
+    subtitle: 'Great storytelling, wild worlds, and unforgettable characters',
+    description:
+      "Anime is my favorite way to unwind when I want stories that aren't afraid to take big swings. I love how a great series can jump effortlessly from quiet, emotional character moments to jaw-dropping action and sharp mysteries hidden under rich world-building. Whether it's a long-running classic or a tight seasonal favorite, great direction, killer soundtracks, and honest character growth always pull me right in. It's the easiest way to disconnect from data and screens for a bit and just enjoy a really well-told story.",
+    tags: ['Storytelling', 'World-Building', 'Downtime'],
   },
 ];
 

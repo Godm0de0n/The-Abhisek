@@ -352,13 +352,11 @@ export function ScrollStageCanvas({
           const screenCenterY = r.top + r.height * 0.5;
           wx = (screenCenterX - w * 0.5) * viewportScale.pxToWorld;
           wy = -(screenCenterY - h * 0.5) * viewportScale.pxToWorld;
-          // Smooth horizontal edge delta once the slot starts gliding past the left/right viewport edges
-          if (!narrow) {
-            if (screenCenterX < r.width * 0.35) {
-              scrollDeltaX = (r.width * 0.35 - screenCenterX) / (w * 0.58);
-            } else if (screenCenterX > w - r.width * 0.35) {
-              scrollDeltaX = (w - r.width * 0.35 - screenCenterX) / (w * 0.58);
-            }
+          // Smooth horizontal edge delta once the slot starts gliding/swiping past left/right viewport edges
+          if (screenCenterX < r.width * 0.35) {
+            scrollDeltaX = (r.width * 0.35 - screenCenterX) / (w * 0.58);
+          } else if (screenCenterX > w - r.width * 0.35) {
+            scrollDeltaX = (w - r.width * 0.35 - screenCenterX) / (w * 0.58);
           }
         } else {
           [wx, wy] = computeWorldSlotPosition(

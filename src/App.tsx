@@ -7,6 +7,7 @@ import { HobbiesSection } from './components/HobbiesSection';
 import { MarqueeDivider } from './components/MarqueeDivider';
 import { PortfolioAssistantDrawer } from './components/PortfolioAssistantDrawer';
 import { ScrollStageCanvas } from './components/ScrollStageCanvas';
+import { SectionBridge } from './components/SectionBridge';
 import { SelectedWorkSection } from './components/SelectedWorkSection';
 import { SkillsCredentialsSection } from './components/SkillsCredentialsSection';
 import type { ThemeMode } from './utils/portfolioLogic';
@@ -60,32 +61,57 @@ export default function App() {
 
       <Header
         scrollProgress={scrollProgress}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onOpenAssistant={() => setAssistantOpen(true)}
       />
 
       <main className="relative z-10">
         <HeroSection
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
           isCoreExploded={Boolean(explodedMap.core)}
           onToggleCoreExplode={() => handleToggleModelExplode('core')}
         />
         <MarqueeDivider />
+        <SectionBridge
+          title="Projects"
+          subtitle="Interactive AI builds grounded in real SQL and document workflows."
+          targetHref="#work"
+        />
         <SelectedWorkSection
           explodedMap={explodedMap}
           onToggleModelExplode={handleToggleModelExplode}
+        />
+        <SectionBridge
+          title="Career / Experiences"
+          subtitle="From AI intern workflows to Data Scientist & V4Star Award at v4c.ai."
+          targetHref="#experience"
         />
         <ExperienceSection
           isModelExploded={Boolean(explodedMap.experience)}
           onToggleModelExplode={() => handleToggleModelExplode('experience')}
         />
+        <SectionBridge
+          title="Skills and Credentials"
+          subtitle="My daily data science stack, degrees, and 11x platform certifications."
+          targetHref="#skills"
+        />
         <SkillsCredentialsSection
           isModelExploded={Boolean(explodedMap.skills)}
           onToggleModelExplode={() => handleToggleModelExplode('skills')}
         />
-        <HobbiesSection />
+        <SectionBridge
+          title="Hobbies"
+          subtitle="Photography, open highways, coding, games, anime & AI news."
+          targetHref="#hobbies"
+        />
+        <HobbiesSection theme={theme} />
       </main>
 
+      <SectionBridge
+        title="Contact Me"
+        subtitle="Hiring, collaborating, or curious about Databricks & RAG? Let's connect."
+        targetHref="#contact"
+      />
       <ContactFooterSection
         isModelExploded={Boolean(explodedMap.contact)}
         onToggleModelExplode={() => handleToggleModelExplode('contact')}

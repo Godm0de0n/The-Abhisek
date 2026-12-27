@@ -213,7 +213,7 @@ export function PortfolioAssistantDrawer({ open, onClose }: PortfolioAssistantDr
           {messages.length === 0 ? (
             <div className="space-y-5">
               <div className="rounded-xl border border-zinc-900/12 bg-white/60 p-4 text-sm leading-relaxed text-zinc-800 dark:border-white/10 dark:bg-zinc-950/60 dark:text-zinc-300">
-                Hey! Ask me anything about Abhisek&apos;s work at v4c.ai or SkyQuest, how DataMind AI and AI-Attorney were built, or his certifications and degrees.
+                Ask me short questions about Abhisek&apos;s resume, experience at v4c.ai or SkyQuest, DataMind AI, AI-Attorney, or his skills and certifications. Anything unrelated will be declined.
               </div>
 
               <div>

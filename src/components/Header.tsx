@@ -1,22 +1,51 @@
-import { Menu, MessageSquare, X } from 'lucide-react';
-import { useState } from 'react';
+import { Menu, MessageSquare, Moon, Settings, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../data/cvData';
+import type { ThemeMode } from '../utils/portfolioLogic';
 
 interface HeaderProps {
   scrollProgress: number;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onOpenAssistant: () => void;
 }
 
 const NAV_LINKS = [
-  { href: '#datamind', label: 'Work' },
-  { href: '#experience', label: 'Experience' },
+  { href: '#top', label: 'Introduction', desktopLgOnly: true },
+  { href: '#datamind', label: 'Projects' },
+  { href: '#experience', label: 'Career' },
   { href: '#skills', label: 'Skills' },
   { href: '#hobbies', label: 'Hobbies' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#contact', label: 'Contact Me' },
 ];
 
-export function Header({ scrollProgress, onOpenAssistant }: HeaderProps) {
+export function Header({ scrollProgress, theme, onToggleTheme, onOpenAssistant }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(event.target as Node)) {
+        setSettingsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSettingsOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [settingsOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-900/12 bg-[#e6e3dc] dark:border-white/10 dark:bg-[#090a0d]">
@@ -29,24 +58,26 @@ export function Header({ scrollProgress, onOpenAssistant }: HeaderProps) {
           {PROFILE.name}
         </a>
 
-        {/* Zone 2: 5 concise single-line nav links */}
+        {/* Zone 2: Single-line nav links aligned with section names */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-zinc-700 dark:text-zinc-300"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent transition-colors duration-150 hover:text-zinc-950 hover:border-amber-500 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
+              className={`${
+                link.desktopLgOnly ? 'hidden lg:inline-block' : ''
+              } whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent transition-colors duration-150 hover:text-zinc-950 hover:border-amber-500 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500`}
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Ask AI + Say Hi */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Ask AI + Say Hi + Settings */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenAssistant}
@@ -63,6 +94,74 @@ export function Header({ scrollProgress, onOpenAssistant }: HeaderProps) {
           >
             Say Hi
           </a>
+
+          {/* Settings popover (Appearance: Light / Dark only for now) */}
+          <div ref={settingsRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((prev) => !prev)}
+              aria-expanded={settingsOpen}
+              aria-haspopup="dialog"
+              aria-label="Open settings"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+                settingsOpen
+                  ? 'border-amber-500 bg-amber-500/15 text-zinc-950 dark:text-white'
+                  : 'border-zinc-900/20 bg-[#f2efe8] text-zinc-900 hover:border-amber-500 dark:border-white/15 dark:bg-[#14171f] dark:text-zinc-100 dark:hover:border-amber-500'
+              }`}
+            >
+              <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Settings</span>
+            </button>
+
+            {settingsOpen && (
+              <div
+                role="dialog"
+                aria-label="Settings"
+                className="absolute right-0 top-full mt-2 w-60 rounded-xl border border-zinc-900/15 bg-[#f2efe8] p-3.5 shadow-xl dark:border-white/15 dark:bg-[#12151d]"
+              >
+                <div className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                  Settings
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    Appearance
+                  </span>
+                  <div className="inline-flex rounded-lg bg-zinc-900/8 p-0.5 dark:bg-white/10">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (theme !== 'light') onToggleTheme();
+                      }}
+                      aria-pressed={theme === 'light'}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                        theme === 'light'
+                          ? 'bg-amber-500 text-zinc-950'
+                          : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
+                      }`}
+                    >
+                      <Sun className="h-3 w-3" aria-hidden="true" />
+                      <span>Light</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (theme !== 'dark') onToggleTheme();
+                      }}
+                      aria-pressed={theme === 'dark'}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                        theme === 'dark'
+                          ? 'bg-amber-500 text-zinc-950'
+                          : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
+                      }`}
+                    >
+                      <Moon className="h-3 w-3" aria-hidden="true" />
+                      <span>Dark</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
