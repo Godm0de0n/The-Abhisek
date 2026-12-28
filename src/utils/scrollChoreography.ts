@@ -92,6 +92,10 @@ export interface DomSlotSample {
   slotCenterX: number;
   /** Width of the reserved slot in CSS pixels */
   slotWidth: number;
+  /** Height of the reserved slot in CSS pixels */
+  slotHeight?: number;
+  /** Live DOM reference for exact per-frame bounding measurements */
+  el?: HTMLElement;
 }
 
 export interface ModelTravelState {

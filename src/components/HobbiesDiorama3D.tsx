@@ -326,18 +326,26 @@ export function HobbiesDiorama3D({ theme, selectedId, onSelect }: HobbiesDiorama
     scene.background = themeRef.current === 'dark' ? darkBg.clone() : lightBg.clone();
     scene.fog = new THREE.FogExp2(themeRef.current === 'dark' ? 0x0c0f15 : 0xe6e2d8, 0.036);
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
-    camera.position.set(0.0, 2.85, 6.2);
+    let currentAspect = width / height;
+    const getAspectZoom = (aspect: number) =>
+      aspect < 1.35 ? Math.min(1.54, 1.36 / Math.max(0.55, aspect)) : 1.0;
+
+    const camera = new THREE.PerspectiveCamera(38, currentAspect, 0.1, 60);
+    const initialTarget = new THREE.Vector3(0, 0.92, 0);
+    const initialOffset = new THREE.Vector3(0.0, 2.85, 6.2)
+      .sub(initialTarget)
+      .multiplyScalar(getAspectZoom(currentAspect));
+    camera.position.copy(initialTarget).add(initialOffset);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enablePan = false;
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.minDistance = 2.6;
-    controls.maxDistance = 10.5;
+    controls.maxDistance = 12.5;
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.minPolarAngle = Math.PI * 0.12;
-    controls.target.set(0, 0.92, 0);
+    controls.target.copy(initialTarget);
     controls.update();
 
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1341,9 +1349,13 @@ export function HobbiesDiorama3D({ theme, selectedId, onSelect }: HobbiesDiorama
 
     // Floating camera transition + spring physics
     let transitionActive = false;
+    let userOrbited = false;
     let flashPulse = 0;
+    const _camOffset = new THREE.Vector3();
 
     const triggerFocus = (id: HobbyBagItemId | null) => {
+      userOrbited = false;
+      const zoom = getAspectZoom(currentAspect);
       if (id === null) {
         _goalCam.set(0.0, 2.85, 6.2);
         _goalTarget.set(0, 0.92, 0);
@@ -1352,12 +1364,17 @@ export function HobbiesDiorama3D({ theme, selectedId, onSelect }: HobbiesDiorama
         _goalTarget.set(0, 1.32, 0.35);
         if (id === 'photography') flashPulse = 1.0;
       }
+      if (zoom > 1.001) {
+        _camOffset.subVectors(_goalCam, _goalTarget).multiplyScalar(zoom);
+        _goalCam.copy(_goalTarget).add(_camOffset);
+      }
       transitionActive = true;
     };
     triggerFocusRef.current = triggerFocus;
 
     const onControlStart = () => {
       transitionActive = false;
+      userOrbited = true;
     };
     controls.addEventListener('start', onControlStart);
 
@@ -1420,9 +1437,15 @@ export function HobbiesDiorama3D({ theme, selectedId, onSelect }: HobbiesDiorama
       for (const entry of entries) {
         const w = Math.max(260, Math.floor(entry.contentRect.width));
         const h = Math.max(260, Math.floor(entry.contentRect.height));
-        camera.aspect = w / h;
+        const nextAspect = w / h;
+        const aspectChanged = Math.abs(nextAspect - currentAspect) > 0.04;
+        currentAspect = nextAspect;
+        camera.aspect = nextAspect;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        if (aspectChanged && !userOrbited) {
+          triggerFocus(selectedRef.current);
+        }
       }
     });
     resizeObserver.observe(container);

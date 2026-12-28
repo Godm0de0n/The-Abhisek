@@ -80,6 +80,11 @@ export function SkillsCredentialsSection({
       if (track.scrollLeft !== 0) {
         track.scrollLeft = 0;
       }
+      if (window.innerWidth < 1024) {
+        track.style.transform = '';
+        return;
+      }
+
       const headerEl = document.querySelector('header');
       const headerH = headerEl ? headerEl.getBoundingClientRect().height : HEADER_OFFSET_PX;
       const rect = wrapper.getBoundingClientRect();
@@ -136,28 +141,27 @@ export function SkillsCredentialsSection({
     <div
       id="skills"
       ref={sectionWrapperRef}
-      className="relative z-10 h-[235vh]"
+      className="relative z-10 lg:h-[235vh]"
     >
       {/* Hash navigation anchor marker mapped to track end */}
       <span
         id="credentials"
-        className="block absolute left-0 h-0 w-0"
-        style={{ top: 'calc(100% - 100vh + 70px)' }}
+        className="block absolute left-0 h-0 w-0 top-[52%] lg:top-[calc(100%-100vh+70px)]"
         aria-hidden="true"
       />
 
-      {/* Sticky Viewport across all viewports — vertical scroll glides horizontally from Toolkit to School & Badges */}
-      <div className="sticky top-[70px] h-[calc(100vh-70px)] overflow-x-clip overflow-y-hidden flex flex-col justify-center lg:pb-12">
+      {/* Vertical stack on mobile (<1024px) so 3D Data Lifecycle sits above Toolkit; sticky horizontal glide on desktop */}
+      <div className="flex flex-col justify-center lg:sticky lg:top-[70px] lg:h-[calc(100vh-70px)] lg:overflow-x-clip lg:overflow-y-hidden lg:pb-12">
         <div
           ref={trackRef}
-          className="flex flex-row w-[200%] items-center will-change-transform"
+          className="flex flex-col gap-12 lg:gap-0 lg:flex-row w-full lg:w-[200%] items-center lg:will-change-transform"
         >
           {/* PANEL 1 — Chapter 05: Data Science Toolkit (card on LEFT, 3D Data Lifecycle on RIGHT) */}
           <section
             aria-label="04 Skills and Credentials - Data Science Toolkit"
-            className="w-1/2 shrink-0 px-4 py-4 max-h-[calc(100vh-70px)] overflow-y-auto sm:px-6 lg:max-h-none lg:overflow-visible lg:py-2"
+            className="w-full lg:w-1/2 shrink-0 px-4 py-6 sm:px-6 lg:py-2"
           >
-            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-6 lg:gap-8 lg:grid-cols-12 items-center">
               <div className="lg:col-span-7 rounded-2xl border border-zinc-900/15 bg-[#f2efe8]/95 p-4 md:px-5 md:py-3.5 dark:border-white/12 dark:bg-[#0f1116]/95 lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="font-mono-tabular text-xs font-semibold text-amber-600 dark:text-amber-400">
@@ -349,19 +353,19 @@ export function SkillsCredentialsSection({
                 )}
               </div>
 
-              {/* Open Right Window for 3D End-to-End Data Lifecycle */}
-              <div className="lg:col-span-5 flex flex-col items-center">
+              {/* Open Right Window for 3D End-to-End Data Lifecycle (shown first on mobile above Toolkit) */}
+              <div className="order-first lg:order-none lg:col-span-5 flex flex-col items-center">
                 <div
                   data-stage-slot="skills"
                   data-stage-dynamic="true"
-                  className="h-[220px] w-full lg:h-auto lg:min-h-[468px]"
+                  className="h-[240px] sm:h-[260px] w-full lg:h-auto lg:min-h-[468px]"
                   aria-hidden="true"
                 />
                 <button
                   type="button"
                   onClick={onToggleModelExplode}
                   aria-pressed={isModelExploded}
-                  className="relative z-20 mt-6 rounded px-2.5 py-0.5 bg-[#e6e3dc]/85 dark:bg-[#090a0d]/85 font-mono-tabular text-[11px] text-zinc-600 transition-colors hover:text-amber-500 dark:text-zinc-300"
+                  className="relative z-20 mt-4 lg:mt-6 rounded px-2.5 py-0.5 bg-[#e6e3dc]/85 dark:bg-[#090a0d]/85 font-mono-tabular text-[11px] text-zinc-600 transition-colors hover:text-amber-500 dark:text-zinc-300"
                 >
                   {isModelExploded ? 'Click model to assemble' : 'Click 3D model to explode'}
                 </button>
@@ -373,7 +377,7 @@ export function SkillsCredentialsSection({
           <section
             id="credentials-panel"
             aria-label="04 Skills and Credentials - School and Badges"
-            className="w-1/2 shrink-0 px-4 py-4 max-h-[calc(100vh-70px)] overflow-y-auto sm:px-6 lg:max-h-none lg:overflow-visible lg:py-2"
+            className="w-full lg:w-1/2 shrink-0 px-4 py-6 sm:px-6 lg:py-2"
           >
             <div className="mx-auto w-full max-w-[1380px] rounded-2xl border border-zinc-900/15 bg-[#f2efe8]/95 p-5 md:p-6 dark:border-white/12 dark:bg-[#0f1116]/95">
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

@@ -18,7 +18,7 @@ export function HeroSection({
     >
       {/* Dedicated Mobile 3D Slot cleanly above headline */}
       <div className="lg:hidden">
-        <div data-stage-slot="core" className="h-[220px] w-full" aria-hidden="true" />
+        <div data-stage-slot="core" className="mt-1 h-[240px] sm:h-[260px] w-full" aria-hidden="true" />
         <div className="mb-3 flex justify-center">
           <button
             type="button"
@@ -34,7 +34,7 @@ export function HeroSection({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
         {/* Left column: bold human typography, right half stays open for the 3D AI Lattice */}
-        <div className="lg:col-span-6 rounded-2xl bg-[#e6e3dc]/90 p-5 dark:bg-[#090a0d]/88 lg:rounded-none lg:bg-transparent lg:p-0 dark:lg:bg-transparent">
+        <div className="lg:col-span-6 text-left">
           <div className="mb-2 font-mono-tabular text-xs font-semibold text-amber-600 dark:text-amber-400">
             01 · Introduction
           </div>
@@ -53,7 +53,7 @@ export function HeroSection({
             {PROFILE.headline}
           </h1>
 
-          <p className="mt-5 max-w-xl rounded-xl bg-[#e6e3dc]/86 p-4 text-[15px] leading-relaxed text-zinc-800 dark:bg-[#090a0d]/82 dark:text-zinc-300 md:text-base lg:bg-transparent lg:p-0 dark:lg:bg-transparent">
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-300 md:text-base">
             {PROFILE.subheadline}
           </p>
 
@@ -147,7 +147,7 @@ export function HeroSection({
       {/* Bottom unboxed hairline proof strip */}
       <div className="mt-8 grid grid-cols-1 gap-5 border-t border-zinc-900/15 pt-6 dark:border-white/15 sm:grid-cols-2 lg:grid-cols-4">
         {PROOF_METRICS.map((metric) => (
-          <div key={metric.label} className="rounded-lg bg-[#e6e3dc]/76 p-2 dark:bg-[#090a0d]/72 lg:bg-transparent lg:p-0 dark:lg:bg-transparent">
+          <div key={metric.label} className="text-left">
             <div className="font-mono-tabular text-2xl font-bold tracking-tight text-zinc-950 dark:text-white md:text-3xl">
               {metric.value}
             </div>

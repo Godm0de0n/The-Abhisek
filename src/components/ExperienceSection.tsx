@@ -28,7 +28,7 @@ export function ExperienceSection({
       >
         {/* Open Left Window for 3D Career Trajectory & V4Star Beacon */}
         <div className="lg:col-span-5 flex flex-col items-center">
-          <div data-stage-slot="experience" className="h-[190px] w-full lg:h-auto lg:min-h-[400px]" aria-hidden="true" />
+          <div data-stage-slot="experience" className="h-[240px] sm:h-[260px] w-full lg:h-auto lg:min-h-[400px]" aria-hidden="true" />
           <button
             type="button"
             onClick={onToggleModelExplode}

@@ -211,9 +211,9 @@ export function ContactFooterSection({
           </div>
         </div>
 
-        {/* Open Right Window for 3D Twin-Phone Message Relay */}
-        <div className="lg:col-span-5 flex flex-col items-center">
-          <div data-stage-slot="contact" className="h-[220px] w-full lg:h-auto lg:min-h-[420px]" aria-hidden="true" />
+        {/* Open Right Window for 3D Twin-Phone Message Relay (shown first on mobile above form) */}
+        <div className="order-first lg:order-none lg:col-span-5 flex flex-col items-center">
+          <div data-stage-slot="contact" className="h-[240px] sm:h-[260px] w-full lg:h-auto lg:min-h-[420px]" aria-hidden="true" />
           <button
             type="button"
             onClick={onToggleModelExplode}

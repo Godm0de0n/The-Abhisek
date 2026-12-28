@@ -113,6 +113,11 @@ export function SelectedWorkSection({
       if (track.scrollLeft !== 0) {
         track.scrollLeft = 0;
       }
+      if (window.innerWidth < 1024) {
+        track.style.transform = '';
+        return;
+      }
+
       const headerEl = document.querySelector('header');
       const headerH = headerEl ? headerEl.getBoundingClientRect().height : HEADER_OFFSET_PX;
       const rect = wrapper.getBoundingClientRect();
@@ -148,36 +153,35 @@ export function SelectedWorkSection({
     <div
       id="work"
       ref={sectionWrapperRef}
-      className="relative z-10 h-[235vh]"
+      className="relative z-10 lg:h-[235vh]"
     >
       {/* Hash navigation anchor markers mapped to track start and end */}
       <span id="datamind" className="block absolute top-0 left-0 h-0 w-0" aria-hidden="true" />
       <span
         id="attorney"
-        className="block absolute left-0 h-0 w-0"
-        style={{ top: 'calc(100% - 100vh + 70px)' }}
+        className="block absolute left-0 h-0 w-0 top-[50%] lg:top-[calc(100%-100vh+70px)]"
         aria-hidden="true"
       />
 
-      {/* Sticky Viewport across all viewports — vertical scroll glides horizontally from DataMind AI to AI-Attorney */}
-      <div className="sticky top-[70px] h-[calc(100vh-70px)] overflow-x-clip overflow-y-hidden flex flex-col justify-center lg:pb-12">
+      {/* Vertical stack on mobile (<1024px) so both 3D models sit cleanly above cards; sticky horizontal glide on desktop */}
+      <div className="flex flex-col justify-center lg:sticky lg:top-[70px] lg:h-[calc(100vh-70px)] lg:overflow-x-clip lg:overflow-y-hidden lg:pb-12">
         <div
           ref={trackRef}
-          className="flex flex-row w-[200%] items-stretch will-change-transform"
+          className="flex flex-col gap-12 lg:gap-0 lg:flex-row w-full lg:w-[200%] items-stretch lg:will-change-transform"
         >
           {/* PANEL 1 — Chapter 02: DataMind AI (3D model on LEFT, workbench on RIGHT) */}
           <section
             aria-label="02 DataMind AI"
-            className="flex w-1/2 shrink-0 items-center px-4 py-4 max-h-[calc(100vh-70px)] overflow-y-auto sm:px-6 lg:max-h-none lg:items-stretch lg:overflow-visible lg:py-3"
+            className="flex w-full lg:w-1/2 shrink-0 items-center px-4 py-6 sm:px-6 lg:items-stretch lg:py-3"
           >
             <span id="datamind-mobile" className="sr-only">DataMind AI</span>
-            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-8 lg:h-full lg:grid-cols-12 items-stretch">
+            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-6 lg:gap-8 lg:h-full lg:grid-cols-12 items-stretch">
               {/* Open Left Window for 3D Folder -> Website -> Dashboard Pipeline */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
                 <div
                   data-stage-slot="datamind"
                   data-stage-dynamic="true"
-                  className="h-[220px] w-full lg:h-auto lg:min-h-[410px]"
+                  className="h-[240px] sm:h-[260px] w-full lg:h-auto lg:min-h-[410px]"
                   aria-hidden="true"
                 />
                 <button
@@ -404,9 +408,9 @@ export function SelectedWorkSection({
           {/* PANEL 2 — Chapter 03: AI-Attorney (card on LEFT, 3D Legal OCR on RIGHT) */}
           <section
             aria-label="03 AI-Attorney"
-            className="flex w-1/2 shrink-0 items-center px-4 py-4 max-h-[calc(100vh-70px)] overflow-y-auto sm:px-6 lg:max-h-none lg:items-stretch lg:overflow-visible lg:py-3"
+            className="flex w-full lg:w-1/2 shrink-0 items-center px-4 py-6 sm:px-6 lg:items-stretch lg:py-3"
           >
-            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-8 lg:h-full lg:grid-cols-12 items-stretch">
+            <div className="mx-auto grid w-full max-w-[1380px] grid-cols-1 gap-6 lg:gap-8 lg:h-full lg:grid-cols-12 items-stretch">
               {/* Left Stage: Copy + 4-Stage OCR Lens Pipeline */}
               <article className="lg:col-span-7 flex h-full flex-col justify-between rounded-2xl border border-zinc-900/15 bg-[#f2efe8]/95 p-5 md:p-6 dark:border-white/12 dark:bg-[#0f1116]/95">
                 <div>
@@ -523,12 +527,12 @@ export function SelectedWorkSection({
                 </div>
               </article>
 
-              {/* Open Right Window for 3D Legal OCR Scanner */}
-              <div className="lg:col-span-5 flex flex-col items-center justify-center">
+              {/* Open Right Window for 3D Legal OCR Scanner (shown first on mobile above card) */}
+              <div className="order-first lg:order-none lg:col-span-5 flex flex-col items-center justify-center">
                 <div
                   data-stage-slot="attorney"
                   data-stage-dynamic="true"
-                  className="h-[220px] w-full lg:h-auto lg:min-h-[410px]"
+                  className="h-[240px] sm:h-[260px] w-full lg:h-auto lg:min-h-[410px]"
                   aria-hidden="true"
                 />
                 <button

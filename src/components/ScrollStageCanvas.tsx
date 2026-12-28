@@ -43,7 +43,6 @@ function detectSoftwareGl(): boolean {
 
 interface MeasuredSlots {
   samples: DomSlotSample[];
-  dynamicEls: Partial<Record<ChapterId, HTMLElement>>;
 }
 
 function measureDomSlots(): MeasuredSlots {
@@ -52,7 +51,6 @@ function measureDomSlots(): MeasuredSlots {
   const scrollY = window.scrollY;
   const narrow = w < 1024;
   const samples: DomSlotSample[] = [];
-  const dynamicEls: Partial<Record<ChapterId, HTMLElement>> = {};
 
   for (const anchor of CHAPTER_ANCHORS) {
     const candidates = Array.from(
@@ -70,10 +68,9 @@ function measureDomSlots(): MeasuredSlots {
         docCenterY: r.top + scrollY + r.height * 0.5,
         slotCenterX: r.left + r.width * 0.5,
         slotWidth: r.width,
+        slotHeight: r.height,
+        el: visibleSlot,
       });
-      if (visibleSlot.dataset.stageDynamic === 'true') {
-        dynamicEls[anchor.id] = visibleSlot;
-      }
       continue;
     }
 
@@ -86,6 +83,7 @@ function measureDomSlots(): MeasuredSlots {
       docCenterY: r.top + scrollY + (narrow ? Math.min(200, r.height * 0.22) : r.height * 0.5),
       slotCenterX,
       slotWidth: narrow ? Math.min(w - 48, 340) : Math.min(500, w * 0.34),
+      slotHeight: narrow ? 240 : 410,
     });
   }
 
@@ -96,11 +94,12 @@ function measureDomSlots(): MeasuredSlots {
         docCenterY: i * h + h * 0.5,
         slotCenterX: narrow ? w * 0.5 : anchor.side > 0 ? w * 0.76 : w * 0.24,
         slotWidth: narrow ? 320 : 420,
+        slotHeight: narrow ? 240 : 410,
       });
     });
   }
 
-  return { samples, dynamicEls };
+  return { samples };
 }
 
 function isInteractiveUiTarget(target: EventTarget | null): boolean {
@@ -283,7 +282,6 @@ export function ScrollStageCanvas({
     scene.add(motes);
 
     let slots: DomSlotSample[] = [];
-    let dynamicEls: Partial<Record<ChapterId, HTMLElement>> = {};
     let lastScrollHeight = 0;
     let viewportScale = computeViewportScale(CAMERA_FOV, CAMERA_Z, window.innerWidth, window.innerHeight);
 
@@ -292,7 +290,6 @@ export function ScrollStageCanvas({
       viewportScale = computeViewportScale(CAMERA_FOV, CAMERA_Z, window.innerWidth, window.innerHeight);
       const measured = measureDomSlots();
       slots = measured.samples;
-      dynamicEls = measured.dynamicEls;
     };
     remeasureAll();
 
@@ -339,29 +336,45 @@ export function ScrollStageCanvas({
 
       // Update each independent 3D model locked to its own DOM section slot.
       // As a section opens into view, its model swells BIG; scrolling away up or down shrinks it smoothly.
+      let needsRemeasure = false;
       for (const s of slots) {
         const anchor = CHAPTER_ANCHORS.find((a) => a.id === s.id);
         const rig = rigs[s.id];
         if (!anchor || !rig) continue;
 
-        const dynEl = dynamicEls[s.id];
         let wx: number;
         let wy: number;
         let liveSlotWidth = s.slotWidth;
+        let liveSlotHeight = s.slotHeight ?? (narrow ? 240 : 410);
         let scrollDeltaX = 0;
 
-        if (dynEl) {
-          const r = dynEl.getBoundingClientRect();
-          liveSlotWidth = Math.max(120, r.width);
-          const screenCenterX = r.left + r.width * 0.5;
-          const screenCenterY = r.top + r.height * 0.5;
-          wx = (screenCenterX - w * 0.5) * viewportScale.pxToWorld;
-          wy = -(screenCenterY - h * 0.5) * viewportScale.pxToWorld;
-          // Smooth horizontal edge delta once the slot starts gliding/swiping past left/right viewport edges
-          if (screenCenterX < r.width * 0.35) {
-            scrollDeltaX = (r.width * 0.35 - screenCenterX) / (w * 0.58);
-          } else if (screenCenterX > w - r.width * 0.35) {
-            scrollDeltaX = (w - r.width * 0.35 - screenCenterX) / (w * 0.58);
+        if (s.el && s.el.isConnected) {
+          const r = s.el.getBoundingClientRect();
+          if (r.width > 20 && r.height > 20) {
+            liveSlotWidth = r.width;
+            liveSlotHeight = r.height;
+            const screenCenterX = r.left + r.width * 0.5;
+            const screenCenterY = r.top + r.height * 0.5;
+            wx = (screenCenterX - w * 0.5) * viewportScale.pxToWorld;
+            wy = -(screenCenterY - h * 0.5) * viewportScale.pxToWorld;
+
+            if (!narrow) {
+              if (screenCenterX < r.width * 0.35) {
+                scrollDeltaX = (r.width * 0.35 - screenCenterX) / (w * 0.58);
+              } else if (screenCenterX > w - r.width * 0.35) {
+                scrollDeltaX = (w - r.width * 0.35 - screenCenterX) / (w * 0.58);
+              }
+            }
+          } else {
+            needsRemeasure = true;
+            [wx, wy] = computeWorldSlotPosition(
+              s.docCenterY,
+              s.slotCenterX,
+              scrollY,
+              w,
+              h,
+              viewportScale
+            );
           }
         } else {
           [wx, wy] = computeWorldSlotPosition(
@@ -396,9 +409,18 @@ export function ScrollStageCanvas({
         const focus = computeFocusScale(scrollDelta);
 
         const slotWorldWidth = liveSlotWidth * viewportScale.pxToWorld;
+        const slotWorldHeight = liveSlotHeight * viewportScale.pxToWorld;
         const fitScale = narrow
-          ? THREE.MathUtils.clamp(slotWorldWidth / 3.85, 0.44, 0.64)
-          : THREE.MathUtils.clamp(slotWorldWidth / 4.0, 0.68, 0.96);
+          ? THREE.MathUtils.clamp(
+              Math.min(slotWorldWidth / 3.9, slotWorldHeight / 3.15),
+              0.38,
+              0.58
+            )
+          : THREE.MathUtils.clamp(
+              Math.min(slotWorldWidth / 4.0, slotWorldHeight / 3.35),
+              0.68,
+              0.96
+            );
 
         // Smooth per-model hover scale lift & click explode interpolation
         const isHovered = hoveredChapter === s.id;
@@ -416,8 +438,8 @@ export function ScrollStageCanvas({
           fitScale * anchor.scale * (focus.scaleFactor + hoverSmooth[s.id] * 0.045);
 
         rig.root.position.set(
-          wx + smoothPointerX * 0.14 * focus.presence,
-          wy + smoothPointerY * 0.09 * focus.presence,
+          wx + smoothPointerX * (narrow ? 0.06 : 0.14) * focus.presence,
+          wy + smoothPointerY * (narrow ? 0.05 : 0.09) * focus.presence,
           focus.depthOffsetZ
         );
         rig.root.rotation.set(
@@ -436,9 +458,9 @@ export function ScrollStageCanvas({
         proxy.scale.setScalar(Math.max(0.42, finalScale * 1.08));
 
         const sd = shadowDiscs[s.id];
-        const shadowOffset = s.id === 'core' ? 1.34 : 1.56;
+        const shadowOffset = s.id === 'core' ? 1.24 : narrow ? 1.32 : 1.56;
         sd.position.set(wx, wy - finalScale * shadowOffset, focus.depthOffsetZ - 0.3);
-        sd.scale.setScalar(finalScale * (s.id === 'core' ? 0.62 : 0.96));
+        sd.scale.setScalar(finalScale * (s.id === 'core' ? 0.62 : 0.92));
 
         // Explode ONLY when this specific model was clicked
         const ex = explodeSmooth[s.id];
@@ -453,6 +475,10 @@ export function ScrollStageCanvas({
           }
           rig.animate?.(elapsed, scrollDelta);
         }
+      }
+
+      if (needsRemeasure) {
+        remeasureAll();
       }
 
       motes.position.y = docScrollWorldY * 0.14;
