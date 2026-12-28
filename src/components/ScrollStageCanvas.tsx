@@ -19,6 +19,7 @@ interface ScrollStageCanvasProps {
   explodedMap: Partial<Record<ChapterId, boolean>>;
   onToggleModelExplode: (id: ChapterId) => void;
   onProgressChange: (progress: number) => void;
+  onStageReady?: () => void;
 }
 
 const _offset = new THREE.Vector3();
@@ -122,6 +123,7 @@ export function ScrollStageCanvas({
   explodedMap,
   onToggleModelExplode,
   onProgressChange,
+  onStageReady,
 }: ScrollStageCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -130,6 +132,7 @@ export function ScrollStageCanvas({
   const explodedMapRef = useRef<Partial<Record<ChapterId, boolean>>>(explodedMap);
   const onToggleRef = useRef(onToggleModelExplode);
   const onProgressChangeRef = useRef(onProgressChange);
+  const onStageReadyRef = useRef(onStageReady);
 
   useEffect(() => {
     themeRef.current = theme;
@@ -142,7 +145,8 @@ export function ScrollStageCanvas({
   useEffect(() => {
     onToggleRef.current = onToggleModelExplode;
     onProgressChangeRef.current = onProgressChange;
-  }, [onToggleModelExplode, onProgressChange]);
+    onStageReadyRef.current = onStageReady;
+  }, [onToggleModelExplode, onProgressChange, onStageReady]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -159,6 +163,7 @@ export function ScrollStageCanvas({
       });
     } catch {
       setWebglFailed(true);
+      onStageReadyRef.current?.();
       return;
     }
 
@@ -550,6 +555,8 @@ export function ScrollStageCanvas({
       frameId = window.setTimeout(poll, 5);
     }
 
+    let firstFrameSent = false;
+
     function tick() {
       if (disposed) return;
       const now = performance.now();
@@ -571,6 +578,11 @@ export function ScrollStageCanvas({
 
       updateScene(elapsed, dt);
       renderer.render(scene, camera);
+
+      if (!firstFrameSent) {
+        firstFrameSent = true;
+        onStageReadyRef.current?.();
+      }
 
       if (isSoftwareGl) {
         afterDraw(tick);

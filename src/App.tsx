@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ContactFooterSection } from './components/ContactFooterSection';
 import { ExperienceSection } from './components/ExperienceSection';
+import { GlassIntroPreloader } from './components/GlassIntroPreloader';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { HobbiesSection } from './components/HobbiesSection';
@@ -28,6 +29,8 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [explodedMap, setExplodedMap] = useState<Partial<Record<ChapterId, boolean>>>({});
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [stageReady, setStageReady] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -49,14 +52,27 @@ export default function App() {
     }));
   }, []);
 
+  const handleStageReady = useCallback(() => {
+    setStageReady(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroDone(true);
+  }, []);
+
   return (
     <div className="relative min-h-screen bg-[#e6e3dc] text-zinc-950 transition-colors duration-200 dark:bg-[#090a0d] dark:text-zinc-100">
+      {!introDone && (
+        <GlassIntroPreloader stageReady={stageReady} onComplete={handleIntroComplete} />
+      )}
+
       {/* Persistent Full-Viewport Interactive 3D Stage (click any model to explode) */}
       <ScrollStageCanvas
         theme={theme}
         explodedMap={explodedMap}
         onToggleModelExplode={handleToggleModelExplode}
         onProgressChange={setScrollProgress}
+        onStageReady={handleStageReady}
       />
 
       <Header

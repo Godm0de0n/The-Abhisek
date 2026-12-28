@@ -153,6 +153,90 @@
   animation: bubble-float-b 5.1s ease-in-out infinite;
 }
 
+/* Dark glass preloader creaking tension & shatter reveal */
+@keyframes glass-creak {
+  0% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: perspective(1200px) translate3d(-1.5px, 0.5px, 0) rotate(-0.18deg) scale(1.002);
+  }
+  34% {
+    transform: perspective(1200px) translate3d(-1.5px, 0.5px, 0) rotate(-0.18deg) scale(1.003);
+  }
+  46% {
+    transform: perspective(1200px) translate3d(2px, -1px, 0) rotate(0.22deg) scale(1.006);
+  }
+  65% {
+    transform: perspective(1200px) translate3d(1px, 1px, 0) rotate(0.1deg) scale(1.007);
+  }
+  80% {
+    transform: perspective(1200px) translate3d(-2px, 1.5px, 0) rotate(-0.28deg) scale(1.012);
+  }
+  100% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotate(0.08deg) scale(1.015);
+  }
+}
+
+.animate-glass-creak {
+  animation: glass-creak 1.05s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+}
+
+@keyframes crack-trace {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-crack-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: crack-trace 0.72s cubic-bezier(0.18, 0.85, 0.28, 1) both;
+}
+
+@keyframes caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-caret-blink {
+  animation: caret-blink 0.85s steps(1, end) infinite;
+}
+
+@keyframes veil-blur-hold {
+  0% {
+    opacity: 1;
+    background-color: rgba(5, 6, 8, 0.5);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  74% {
+    opacity: 1;
+    background-color: rgba(5, 6, 8, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  100% {
+    opacity: 0;
+    background-color: rgba(5, 6, 8, 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+  }
+}
+
+.animate-veil-blur-hold {
+  animation: veil-blur-hold 3.4s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-marquee-reverse,
@@ -160,7 +244,11 @@
   .animate-guard-shake,
   .animate-drawer-in,
   .animate-bubble-float-a,
-  .animate-bubble-float-b {
+  .animate-bubble-float-b,
+  .animate-glass-creak,
+  .animate-crack-trace,
+  .animate-caret-blink,
+  .animate-veil-blur-hold {
     animation: none !important;
   }
   .reveal-block {
